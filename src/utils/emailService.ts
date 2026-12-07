@@ -65,9 +65,11 @@ export async function fetchEmailConfigFromCloud(): Promise<EmailConfig> {
     if (!error && data?.value) {
       const cloudCfg = data.value as EmailConfig;
       if (cloudCfg.smtpPass && cloudCfg.smtpPass.trim().length > 0 && !isLegacyEmailConfig(cloudCfg)) {
+        const normalizedProvider = cloudCfg.smtpPass.trim().startsWith('xkeysib-') ? 'brevo_api' : (cloudCfg.provider || DEFAULT_EMAIL_CONFIG.provider);
         const merged: EmailConfig = {
           ...DEFAULT_EMAIL_CONFIG,
-          ...cloudCfg
+          ...cloudCfg,
+          provider: normalizedProvider
         };
         localStorage.setItem(LOCAL_EMAIL_CONFIG_KEY, JSON.stringify(merged));
         return merged;
@@ -164,9 +166,11 @@ export async function fetchInquiryEmailConfigFromCloud(): Promise<InquiryEmailCo
       const cloudCfg = data.value as InquiryEmailConfig;
       if (cloudCfg.smtpPass && cloudCfg.smtpPass.trim().length > 0 && !isLegacyEmailConfig(cloudCfg)) {
         const adminEmail = cloudCfg.adminNotificationEmail !== undefined ? cloudCfg.adminNotificationEmail : DEFAULT_INQUIRY_EMAIL_CONFIG.adminNotificationEmail;
+        const normalizedProvider = cloudCfg.smtpPass.trim().startsWith('xkeysib-') ? 'brevo_api' : (cloudCfg.provider || DEFAULT_INQUIRY_EMAIL_CONFIG.provider);
         const merged: InquiryEmailConfig = {
           ...DEFAULT_INQUIRY_EMAIL_CONFIG,
           ...cloudCfg,
+          provider: normalizedProvider,
           adminNotificationEmail: adminEmail
         };
         localStorage.setItem(LOCAL_INQUIRY_EMAIL_CONFIG_KEY, JSON.stringify(merged));

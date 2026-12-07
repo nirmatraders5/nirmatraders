@@ -51,7 +51,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const plainText = text || (html ? html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : 'Please find attached your official quotation from NIRMA TRADERS.');
 
     // 1. BREVO REST API (Recommended for 100% Primary Inbox Deliverability)
-    if (provider === 'brevo_api' || (!provider && cleanPass.startsWith('xkeysib-'))) {
+    if (provider === 'brevo_api' || cleanPass.startsWith('xkeysib-')) {
       const brevoAttachments = (attachments || [])
         .filter((a: { content?: string }) => !!a?.content)
         .map((a: { filename: string; content: string }) => {
