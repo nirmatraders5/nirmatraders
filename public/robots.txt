@@ -1,0 +1,11 @@
+# Robots.txt for Nirma Traders (Dahej, Gujarat)
+User-agent: *
+Allow: /
+
+# Disallow private admin routes and API endpoints
+Disallow: /admin
+Disallow: /login
+Disallow: /api/
+
+# Sitemap location
+Sitemap: https://www.nirmatraders.com/sitemap.xml
