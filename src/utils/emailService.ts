@@ -23,11 +23,24 @@ export const DEFAULT_EMAIL_CONFIG: EmailConfig = {
   provider: 'brevo_api'
 };
 
+const LEGACY_DISABLED_BREVO_PREFIX = 'xkeysib-164094c6';
+
+function isLegacyEmailConfig(cfg?: Partial<EmailConfig> | null): boolean {
+  if (!cfg) return false;
+  const pass = (cfg.smtpPass || '').trim();
+  const sender = (cfg.senderEmail || '').trim().toLowerCase();
+  return pass.startsWith(LEGACY_DISABLED_BREVO_PREFIX) || sender === 'nirmatraders5@gmail.com';
+}
+
 export function getEmailConfig(): EmailConfig {
   try {
     const saved = localStorage.getItem(LOCAL_EMAIL_CONFIG_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
+      if (isLegacyEmailConfig(parsed)) {
+        localStorage.removeItem(LOCAL_EMAIL_CONFIG_KEY);
+        return DEFAULT_EMAIL_CONFIG;
+      }
       return {
         ...DEFAULT_EMAIL_CONFIG,
         ...parsed,
@@ -51,7 +64,7 @@ export async function fetchEmailConfigFromCloud(): Promise<EmailConfig> {
 
     if (!error && data?.value) {
       const cloudCfg = data.value as EmailConfig;
-      if (cloudCfg.smtpPass && cloudCfg.smtpPass.trim().length > 0) {
+      if (cloudCfg.smtpPass && cloudCfg.smtpPass.trim().length > 0 && !isLegacyEmailConfig(cloudCfg)) {
         const merged: EmailConfig = {
           ...DEFAULT_EMAIL_CONFIG,
           ...cloudCfg
@@ -120,10 +133,11 @@ export function getInquiryEmailConfig(): InquiryEmailConfig {
     const saved = localStorage.getItem(LOCAL_INQUIRY_EMAIL_CONFIG_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
-      let adminEmail = parsed.adminNotificationEmail !== undefined ? parsed.adminNotificationEmail : DEFAULT_INQUIRY_EMAIL_CONFIG.adminNotificationEmail;
-      if (adminEmail === 'nirmatraders5@gmail.com') {
-        adminEmail = 'nirmatraders5@gmail.com';
+      if (isLegacyEmailConfig(parsed)) {
+        localStorage.removeItem(LOCAL_INQUIRY_EMAIL_CONFIG_KEY);
+        return DEFAULT_INQUIRY_EMAIL_CONFIG;
       }
+      const adminEmail = parsed.adminNotificationEmail !== undefined ? parsed.adminNotificationEmail : DEFAULT_INQUIRY_EMAIL_CONFIG.adminNotificationEmail;
       return {
         ...DEFAULT_INQUIRY_EMAIL_CONFIG,
         ...parsed,
@@ -148,11 +162,8 @@ export async function fetchInquiryEmailConfigFromCloud(): Promise<InquiryEmailCo
 
     if (!error && data?.value) {
       const cloudCfg = data.value as InquiryEmailConfig;
-      if (cloudCfg.smtpPass && cloudCfg.smtpPass.trim().length > 0) {
-        let adminEmail = cloudCfg.adminNotificationEmail !== undefined ? cloudCfg.adminNotificationEmail : DEFAULT_INQUIRY_EMAIL_CONFIG.adminNotificationEmail;
-        if (adminEmail === 'nirmatraders5@gmail.com') {
-          adminEmail = 'nirmatraders5@gmail.com';
-        }
+      if (cloudCfg.smtpPass && cloudCfg.smtpPass.trim().length > 0 && !isLegacyEmailConfig(cloudCfg)) {
+        const adminEmail = cloudCfg.adminNotificationEmail !== undefined ? cloudCfg.adminNotificationEmail : DEFAULT_INQUIRY_EMAIL_CONFIG.adminNotificationEmail;
         const merged: InquiryEmailConfig = {
           ...DEFAULT_INQUIRY_EMAIL_CONFIG,
           ...cloudCfg,
