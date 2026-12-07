@@ -4370,11 +4370,10 @@ GSTIN: 24BCSPP4924R1ZN`;
                       </label>
                       <input
                         type="password"
-                        required
                         className="form-control admin-input"
                         placeholder={
                           emailConfigForm.provider?.startsWith('brevo')
-                            ? "xkeysib-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                            ? "Leave empty to use Vercel server env key (BREVO_API_KEY)"
                             : "16-character Google App Password"
                         }
                         value={emailConfigForm.smtpPass || ''}

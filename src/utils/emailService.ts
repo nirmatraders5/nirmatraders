@@ -19,17 +19,21 @@ const LOCAL_EMAIL_CONFIG_KEY = 'nirma_traders_email_config';
 export const DEFAULT_EMAIL_CONFIG: EmailConfig = {
   senderEmail: 'order@nirmatraders.in',
   senderName: 'NIRMA TRADERS',
-  smtpPass: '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',
+  smtpPass: '',
   provider: 'brevo_api'
 };
 
-const LEGACY_DISABLED_BREVO_PREFIX = 'xkeysib-164094c6';
+const LEGACY_DISABLED_BREVO_MARKERS = [
+  'xkeysib-164094c6',
+  'TStsCJc7lLsgqG3N',
+  'dzY0OGn4pjSuUM0m'
+];
 
 function isLegacyEmailConfig(cfg?: Partial<EmailConfig> | null): boolean {
   if (!cfg) return false;
   const pass = (cfg.smtpPass || '').trim();
   const sender = (cfg.senderEmail || '').trim().toLowerCase();
-  return pass.startsWith(LEGACY_DISABLED_BREVO_PREFIX) || sender === 'nirmatraders5@gmail.com';
+  return LEGACY_DISABLED_BREVO_MARKERS.some(m => pass.includes(m)) || sender === 'nirmatraders5@gmail.com';
 }
 
 export function getEmailConfig(): EmailConfig {
@@ -125,7 +129,7 @@ const LOCAL_INQUIRY_EMAIL_CONFIG_KEY = 'nirma_traders_inquiry_email_config';
 export const DEFAULT_INQUIRY_EMAIL_CONFIG: InquiryEmailConfig = {
   senderEmail: 'sales@nirmatraders.in',
   senderName: 'NIRMA TRADERS (Inquiry Desk)',
-  smtpPass: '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',
+  smtpPass: '',
   provider: 'brevo_api',
   adminNotificationEmail: 'nirmatraders5@gmail.com'
 };
@@ -387,7 +391,7 @@ async function dispatchEmailWithConfig(
     if (!effectivePass) {
       return {
         success: false,
-        message: 'Email dispatcher key is not set. Please configure Brevo API Key in Admin Settings > Email Configuration.'
+        message: lastErrorMsg || 'Email dispatcher key is not set. Configure BREVO_API_KEY in Vercel Environment Variables or in Admin Settings > Email Configuration.'
       };
     }
 
